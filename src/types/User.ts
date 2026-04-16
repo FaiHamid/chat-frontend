@@ -12,7 +12,7 @@ export interface IUserLogin {
 };
 
 export interface IUserRespons {
-  id: number,
+  id: string,
   name: string,
   surname: string,
   email: string,

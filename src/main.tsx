@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./styles/main.scss";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { Login } from "./pages/Login.tsx";
 import { Register } from "./pages/Register.tsx";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -15,6 +15,9 @@ import { RequireAuth } from "./utils/requireAuthRouters.tsx";
 import { RequireNonAuth } from "./utils/requireNonAuthRouters.tsx";
 import { ResetPassword } from "./pages/resetPassword.tsx";
 import { RedirectFromHome } from "./utils/redirectFromHome.tsx";
+import { Chat } from "./pages/chat.tsx";
+import { Chats } from "./pages/chats.tsx";
+import { JoinChat } from "./pages/joinChat.tsx";
 
 const queryClient = new QueryClient();
 
@@ -40,6 +43,10 @@ createRoot(document.getElementById("root")!).render(
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="profile" element={<Profile />} />
               <Route path="reset-password" element={<ResetPassword />} />
+              <Route path="chat" element={<Navigate to="/chats" replace />} />
+              <Route path="chats" element={<Chats />} />
+              <Route path="chats/join/:inviteCode" element={<JoinChat />} />
+              <Route path="chats/:chatId" element={<Chat />} />
             </Route>
           </Route>
         </Routes>

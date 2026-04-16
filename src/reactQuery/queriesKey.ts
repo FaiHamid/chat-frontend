@@ -1,4 +1,5 @@
 export const queryKeys = {
   getAllCompanies: 'getAllCompanies',
-  getCurrentUser: 'currentUser'
-}
+  getCurrentUser: 'currentUser',
+  getAllChats: 'getAllChats',
+};

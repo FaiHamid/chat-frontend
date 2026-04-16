@@ -14,6 +14,6 @@ export const RedirectFromHome: React.FC = () => {
   if (!currentUser) {
     return <Navigate to="/login" replace />;
   } else {
-    return <Navigate to="/companies" replace />;
+    return <Navigate to="/chats" replace />;
   }
 };

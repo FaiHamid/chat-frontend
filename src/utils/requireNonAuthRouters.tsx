@@ -13,11 +13,11 @@ export const RequireNonAuth: React.FC<Props> = ({ children }) => {
   const { data: currentUser, isLoading } = useQuery(currentUserQuery);
 
   if (isLoading) {
-    <CustomLoader loaderSize={30} paddingY={50}/>
+    return <CustomLoader loaderSize={30} paddingY={50}/>;
   }
 
   if (currentUser) {
-    return <Navigate to={state ? state.pathname : "/companies"} replace />;
+    return <Navigate to={state ? state.pathname : "/chats"} replace />;
   }
 
   return children || <Outlet />;

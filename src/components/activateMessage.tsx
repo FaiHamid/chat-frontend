@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { CustomLoader } from "./customLoader";
 import { UserWithoutToken } from "../types/User";
@@ -26,22 +27,20 @@ export const ActivateMessage = () => {
     enabled: !!activatedToken
   });
 
-  console.log("error, isLoading, isSuccess", error, isLoading, isSuccess);
+  useEffect(() => {
+    if (error) {
+      navigate("/login", { replace: true });
+      return;
+    }
+
+    if (isSuccess) {
+      navigate("/companies", { replace: true });
+    }
+  }, [error, isSuccess, navigate]);
 
   if (isLoading) {
     return <CustomLoader loaderSize={140} paddingY={150} />;
   }
 
-  if (error) {
-    navigate("/login");
-    return null;
-  }
-
-  if (isSuccess) {
-    navigate("/companies");
-    return null;
-  }
-
-
-  return null;;
+  return null;
 };

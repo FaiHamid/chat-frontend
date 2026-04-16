@@ -27,8 +27,8 @@ const logout = async () => {
   await useHttp.post('/logout', {}, {withCredentials: true});
 }
 
-const refresh = async () => {
-  await useHttp.get('/refresh', {withCredentials: true});
+const refresh = async (): Promise<{ accessToken: string}> => {
+  return await useHttp.get('/refresh', {withCredentials: true});
 }
 
 

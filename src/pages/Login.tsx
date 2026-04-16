@@ -25,15 +25,21 @@ export const Login = () => {
     });
   
   const navigate = useNavigate();
-  const { state } = useLocation();
+  const location = useLocation();
+  const fromPath =
+    typeof location.state === "object" &&
+    location.state !== null &&
+    "pathname" in location.state &&
+    typeof (location.state as { pathname?: unknown }).pathname === "string"
+      ? (location.state as { pathname: string }).pathname
+      : "/chats";
 
   const mutation = useMutation<IUserRespons, Error, IUserLogin>({
     mutationFn: async (currentUser) => (await authService.login(currentUser)),
     onSuccess: (data) => {
       const { accessToken } = data;
       accessTokenService.save(accessToken);
-      console.log('hi');
-      navigate(state.pathname || "/companies", { replace: true });
+      navigate(fromPath, { replace: true });
     },
     onError: (error) => {
       console.error("Login failed:", error);

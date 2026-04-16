@@ -1,43 +1,58 @@
-import axios from 'axios';
-import { accessTokenService } from '../services/accessTokenService';
-// import { authService } from '../services/authService';
+import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
+import { accessTokenService } from "../services/accessTokenService";
+import { authService } from "../services/authService";
+
+type RequestWithRetry = InternalAxiosRequestConfig & { _retry?: boolean };
 
 const instance = axios.create({
-  baseURL: import.meta.env.VITE_BASE_URL || '',
+  baseURL: import.meta.env.VITE_BASE_URL || "",
 });
 
-instance.interceptors.request.use(
-  config => {
-    const accessToken = accessTokenService.get()
+instance.interceptors.request.use((config) => {
+  const accessToken = accessTokenService.get();
 
-    if (accessToken) {
-      config.headers.authorization = `Bearer ${accessToken}`
-    }
-
-    return config
+  if (accessToken) {
+    config.headers.authorization = `Bearer ${accessToken}`;
   }
-)
+
+  return config;
+});
 
 instance.interceptors.response.use(
-  res => res.data,
-  async error => {
-    // const originalRequest = error.config;
+  (res) => res.data,
+  async (error: AxiosError) => {
+    const originalRequest = error.config as RequestWithRetry | undefined;
 
-  // if (error.response.status !== 401) {
-    throw error;
-  // }
+    if (!error.response || error.response.status !== 401) {
+      throw error;
+    }
 
-  // try {
-  //   const { accessToken } = await authService.refresh();
+    if (!originalRequest) {
+      throw error;
+    }
 
-  //   accessTokenService.save(accessToken);
+    const requestUrl = String(originalRequest.url ?? "");
+    if (requestUrl.includes("/refresh")) {
+      accessTokenService.remove();
+      throw error;
+    }
 
-  //   return instance.request(originalRequest);
-  // } catch (error) {
-  //   throw error;
-  // }
-  
-  }
-)
+    if (originalRequest._retry) {
+      accessTokenService.remove();
+      throw error;
+    }
+
+    originalRequest._retry = true;
+
+    try {
+      const { accessToken } = await authService.refresh();
+      accessTokenService.save(accessToken);
+      return instance.request(originalRequest);
+    } catch (refreshError) {
+      accessTokenService.remove();
+      throw refreshError;
+    }
+  },
+);
 
 export const useHttp = instance;

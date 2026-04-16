@@ -14,47 +14,22 @@ export const Header: React.FunctionComponent = () => {
     <CustomLoader loaderSize={30} paddingY={50} />;
   }
 
+  const chatLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `text-sm font-medium transition hover:text-[#8BC83F] ${
+      isActive ? "text-[#8BC83F]" : "text-[#252B5C]"
+    }`;
+
   return (
     <header className="h-22 w-full bg-white shadow-lg p-5 px-10 flex justify-between mb-5 items-center">
-      <nav>
-        <ul className="flex space-x-5">
-          <NavLink
-            to="/companies"
-            className="flex flex-col items-center elementTransition "
-          >
-            <img
-              src="https://i.imgur.com/jqhue1R.png"
-              alt="companies"
-              className="w-10 h-10"
-            />
-            <p>companies</p>
+      {currentUser ? (
+        <nav className="flex items-center" aria-label="Main">
+          <NavLink to="/chats" className={chatLinkClass}>
+            Chats
           </NavLink>
-
-          <NavLink
-            to="/dashboard"
-            className="flex flex-col items-center elementTransition "
-          >
-            <img
-              src="https://i.imgur.com/7UiehPI.png"
-              alt="dashboard"
-              className="w-10 h-10"
-            />
-            <p>dashboard</p>
-          </NavLink>
-
-          <NavLink
-            to="new"
-            className="flex flex-col items-center elementTransition "
-          >
-            <img
-              src="https://i.imgur.com/WyZ1ppN.png"
-              alt="addNewCompany"
-              className="w-10 h-10"
-            />
-            <p>add company</p>
-          </NavLink>
-        </ul>
-      </nav>
+        </nav>
+      ) : (
+        <div />
+      )}
 
       {currentUser ? (
         <DropdownMenu />
